@@ -41,6 +41,10 @@
 3.4,test_any_query_param_never_returns_5xx[1000_chars-limit],PASS,FAIL,PASS
 3.4,test_any_query_param_never_returns_5xx[1000_chars-category],PASS,PASS,PASS
 3.4,test_any_query_param_never_returns_5xx[1000_chars-available],PASS,PASS,PASS
+3.4,test_any_query_param_never_returns_5xx[superscript_2-page],PASS,FAIL,PASS
+3.4,test_any_query_param_never_returns_5xx[superscript_2-limit],PASS,FAIL,PASS
+3.4,test_any_query_param_never_returns_5xx[superscript_2-category],PASS,PASS,PASS
+3.4,test_any_query_param_never_returns_5xx[superscript_2-available],PASS,PASS,PASS
 3.5,test_total_is_sum_of_quantity_times_current_price,PASS,PASS,PASS
 3.5,test_each_line_total_uses_quantity,PASS,PASS,PASS
 3.6,test_scanner_catches_the_bad_example,PASS,PASS,PASS
