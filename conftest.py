@@ -5,8 +5,8 @@ import os
 import pytest
 import requests
 
-BASE_URL = os.environ.get("API_BASE", "")               # địa chỉ API chỉ đọc từ biến môi trường
-TIMEOUT = float(os.environ.get("API_TIMEOUT", "5"))     # giây: request không bao giờ treo mãi
+BASE_URL = os.environ.get("API_BASE", "").rstrip("/")   # địa chỉ API chỉ đọc từ biến môi trường
+TIMEOUT = float(os.environ.get("API_TIMEOUT") or "5")   # giây: request không bao giờ treo mãi
 
 
 class ApiClient(requests.Session):

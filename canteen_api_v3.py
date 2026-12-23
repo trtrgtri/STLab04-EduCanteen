@@ -70,7 +70,8 @@ async def read_json(request):
         return None, error(415, "UNSUPPORTED_MEDIA_TYPE", "Body phải là JSON")
     try:
         body = json.loads(await request.body())
-    except ValueError:
+        json.dumps(body, ensure_ascii=False).encode("utf-8")             # DEF-08: chuỗi phải ghi ra UTF-8 được
+    except (ValueError, RecursionError):
         return None, error(400, "INVALID_JSON", "JSON sai cú pháp")
     if not isinstance(body, dict):
         return None, error(400, "INVALID_JSON", "Body phải là object")
@@ -104,7 +105,10 @@ def public(dish):
 
 
 def parse_id(raw):
-    return int(raw) if raw.isdigit() else None
+    try:
+        return int(raw) if raw.isascii() and raw.isdigit() else None    # DEF-07
+    except ValueError:
+        return None
 
 
 @app.middleware("http")

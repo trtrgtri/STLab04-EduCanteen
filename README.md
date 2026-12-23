@@ -2,17 +2,17 @@
 
 **Sinh viên:** Trần Trọng Trí – 23110216 – 23TTH · Môn Kiểm thử phần mềm (MTH10332), GV TS. Trần Anh Tuấn
 
-Bộ API test tự động (requests + pytest + jsonschema) cho EduCanteen API: 12 requirement, Test Report v1/v2, 6 defect, regression và mutant.
+Bộ API test tự động (requests + pytest + jsonschema) cho EduCanteen API: 12 requirement, Test Report v1/v2, 8 defect, regression và mutant.
 
 ## Kết quả
 
 | | Executed | PASS | FAIL | BLOCKED | Pass rate | REQ covered |
 |---|---|---|---|---|---|---|
-| v1 (API gốc) | 175 | 160 | 15 | 0 | 91.4% | 12/12 |
-| v2 (đã sửa) | 175 | 175 | 0 | 0 | 100.0% | 12/12 |
+| v1 (API gốc) | 186 | 160 | 26 | 0 | 86.0% | 12/12 |
+| v2 (đã sửa) | 186 | 186 | 0 | 0 | 100.0% | 12/12 |
 
-- Loại test: 35 positive, 107 negative, 33 edge; 18 auth test (401, 403, đơn của sinh viên khác).
-- Defect: DEF-01 limit sai kiểu → 500 · DEF-02 available sai khi hết hàng · DEF-03 STUDENT xóa được món · DEF-04 trừ kho khi đơn bị từ chối · DEF-05 hủy được đơn của người khác (BOLA) · DEF-06 đổi trạng thái đơn DONE → 500 / status null.
+- Loại test: 35 positive, 118 negative, 33 edge; 18 auth test (401, 403, đơn của sinh viên khác).
+- Defect: DEF-01 limit sai kiểu → 500 · DEF-02 available sai khi hết hàng · DEF-03 STUDENT xóa được món · DEF-04 trừ kho khi đơn bị từ chối · DEF-05 hủy được đơn của người khác (BOLA) · DEF-06 đổi trạng thái đơn DONE → 500 / status null · DEF-07 id, page dạng `²` hoặc quá dài → 500 · DEF-08 body có ký tự Unicode hỏng hoặc lồng quá sâu → 500, hỏng cả thực đơn.
 - Mutant trên v2: bộ test đầy đủ KILLED 14/14, bộ chỉ kiểm tra status KILLED 1/14 (M15 là mutant tương đương).
 
 ## Cấu trúc
@@ -30,12 +30,31 @@ Bộ API test tự động (requests + pytest + jsonschema) cho EduCanteen API: 
 
 ## Chạy lại từ môi trường sạch
 
+Cần Python 3.10 trở lên. Chép `.env.example` thành `.env` rồi điền tài khoản STAFF, SV1, SV2, SV3 (tài khoản mẫu ở đầu file `canteen_api.py`).
+
+**Linux, macOS, Colab**
+
 ```bash
 pip install -r requirements.txt
-cp .env.example .env          # điền tài khoản test, rồi nạp: set -a; . ./.env; set +a
+set -a; . ./.env; set +a
 python -m uvicorn canteen_api:app --port 8000 &
-pytest -q test_dishes.py test_staff.py test_orders.py
+sleep 3
+python -m pytest -q test_dishes.py test_staff.py test_orders.py
 ```
 
-Bật lại API trước mỗi lượt chạy (test khóa tài khoản dùng SV3). Không có mật khẩu, token hay địa chỉ API nào viết cứng trong file test:
-mọi giá trị đọc từ biến môi trường. Tài khoản trong `canteen_api.py` là dữ liệu mẫu của API học tập chạy trong bộ nhớ, không phải tài khoản thật.
+**Windows PowerShell**
+
+```powershell
+pip install -r requirements.txt
+Get-Content .env | Where-Object { $_ -match "=" } | ForEach-Object { $k, $v = $_ -split "=", 2; Set-Item "env:$k" $v }
+$api = Start-Process python "-m uvicorn canteen_api:app --port 8000" -PassThru
+Start-Sleep 3
+python -m pytest -q test_dishes.py test_staff.py test_orders.py
+Stop-Process $api.Id
+```
+
+- Muốn thấy các test FAIL của v1 thì đổi `canteen_api` thành `canteen_api_v1`.
+- Phần 3: `python -m pytest -q test_part3.py`; chạy với `canteen_api_v3` thì đặt thêm `API_FEATURES=v3`.
+- Report, mutant và Phần 4 chạy trong notebook.
+
+Tắt rồi bật lại API trước mỗi lượt chạy, vì có một test cố tình khóa tài khoản SV3. File test không chứa mật khẩu, token hay địa chỉ API, tất cả đọc từ biến môi trường. Tài khoản trong `canteen_api.py` là tài khoản mẫu đề cho sẵn.

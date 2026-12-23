@@ -47,9 +47,9 @@ class TestReq01Pagination:
     @pytest.mark.parametrize("params, field", [
         ({"limit": 0}, "limit"), ({"limit": 21}, "limit"), ({"limit": -1}, "limit"),
         ({"limit": "abc"}, "limit"), ({"limit": ""}, "limit"), ({"limit": "2.5"}, "limit"),
-        ({"page": 0}, "page"), ({"page": -1}, "page"), ({"page": "abc"}, "page"),
+        ({"page": 0}, "page"), ({"page": -1}, "page"), ({"page": "abc"}, "page"), ({"page": "²"}, "page"),
     ], ids=["limit_0", "limit_21", "limit_-1", "limit_abc", "limit_empty", "limit_2.5",
-            "page_0", "page_-1", "page_abc"])
+            "page_0", "page_-1", "page_abc", "page_superscript_2"])
     def test_negative_invalid_param_returns_422(self, api, params, field):
         r = api.get("/dishes", params=params)
         assert r.status_code == 422
@@ -121,7 +121,8 @@ class TestReq03DishDetail:
         validate(r.json(), ERROR)
         assert r.json()["error"]["code"] == "DISH_NOT_FOUND"
 
-    @pytest.mark.parametrize("raw_id", ["abc", "-1", "1.5", "1e3"])
+    @pytest.mark.parametrize("raw_id", ["abc", "-1", "1.5", "1e3", "²"],
+                             ids=["abc", "-1", "1.5", "1e3", "superscript_2"])   # "²".isdigit() là True nhưng int("²") lỗi
     def test_negative_id_not_a_number_returns_422(self, api, raw_id):
         r = api.get(f"/dishes/{raw_id}")
         assert r.status_code == 422

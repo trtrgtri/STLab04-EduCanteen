@@ -221,11 +221,15 @@ BAD_REQUESTS = [
     ("GET", "/dishes?limit=1.5", None),
     ("GET", "/dishes?page=-1&limit=x", None),
     ("GET", "/dishes/99999999999999999999", None),
+    ("GET", "/dishes/²", None),
+    ("GET", "/dishes/" + "9" * 5000, None),
     ("POST", "/auth/login", []),
     ("POST", "/auth/login", {"email": None, "password": None}),
     ("POST", "/auth/login", {"email": "x" * 10_000, "password": "x"}),
     ("POST", "/orders", {"items": "abc"}),
 ]
+BAD_IDS = ["limit_abc", "limit_empty", "limit_1.5", "page_-1_limit_x", "id_20_digits", "id_superscript_2",
+           "id_5000_digits", "login_list", "login_null", "login_long_email", "order_no_token"]
 
 
 class TestReq12StatusAndContract:
@@ -300,8 +304,31 @@ class TestReq12StatusAndContract:
         validate(r.json(), ERROR)
         assert "Traceback" not in r.text and 'File "' not in r.text and ".py" not in r.text
 
-    @pytest.mark.parametrize("method, path, body", BAD_REQUESTS)
+    @pytest.mark.parametrize("method, path, body", BAD_REQUESTS, ids=BAD_IDS)
     def test_negative_bad_request_never_returns_5xx(self, api, method, path, body):
         r = api.request(method, path, json=body)
         assert 400 <= r.status_code < 500, f"{method} {path} -> {r.status_code}"
         validate(r.json(), ERROR)                                                # lỗi 4xx đúng dạng {error: {code, message}}
+
+    @pytest.mark.parametrize("role, method, path, body", [
+        ("SV1", "GET", "/orders/²", None), ("SV1", "POST", "/orders/²/cancel", None),
+        ("STAFF", "PATCH", "/orders/²/status", {"status": "PREPARING"}),
+        ("STAFF", "PATCH", "/dishes/²", {"price": 20000}), ("STAFF", "DELETE", "/dishes/²", None),
+    ], ids=["view_order", "cancel_order", "change_status", "patch_dish", "delete_dish"])
+    def test_negative_strange_id_never_returns_5xx(self, api, sv1_headers, staff_headers, role, method, path, body):
+        headers = staff_headers if role == "STAFF" else sv1_headers
+        r = api.request(method, path, json=body, headers=headers)
+        assert 400 <= r.status_code < 500, f"{method} {path} -> {r.status_code}"
+        validate(r.json(), ERROR)
+
+    @pytest.mark.parametrize("raw", [
+        '{"name": "Mon \\ud800", "category": "SNACK", "price": 20000, "stock": 5}',   # nửa cặp surrogate
+        "[" * 100_000,                                                                  # JSON lồng quá sâu
+    ], ids=["lone_surrogate", "deep_nesting"])
+    def test_negative_strange_body_never_returns_5xx_and_menu_still_works(self, api, staff_headers, new_dish, raw):
+        r = api.post("/dishes", data=raw, headers={**staff_headers, "Content-Type": "application/json"})
+        menu = api.get("/dishes", params={"limit": 20})                          # state: thực đơn còn đọc được không
+        api.delete(f"/dishes/{new_dish['id'] + 1}", headers=staff_headers)       # dọn món hỏng nếu API lỡ lưu
+        assert 400 <= r.status_code < 500, f"POST /dishes -> {r.status_code}"
+        validate(r.json(), ERROR)
+        assert menu.status_code == 200

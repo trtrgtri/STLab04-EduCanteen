@@ -129,8 +129,8 @@ class TestP34Production500:
         assert (r.json()["error"]["code"], r.json()["error"]["field"]) == ("INVALID_PARAM", "limit")
 
     @pytest.mark.parametrize("param", ["page", "limit", "category", "available"])
-    @pytest.mark.parametrize("value", ["", "abc", "-1", "1e9", "9" * 30, "%00", "x" * 1000],
-                             ids=["empty", "abc", "minus_1", "1e9", "30_digits", "pct00", "1000_chars"])
+    @pytest.mark.parametrize("value", ["", "abc", "-1", "1e9", "9" * 30, "%00", "x" * 1000, "²"],
+                             ids=["empty", "abc", "minus_1", "1e9", "30_digits", "pct00", "1000_chars", "superscript_2"])
     def test_any_query_param_never_returns_5xx(self, api, param, value):
         r = api.get("/dishes", params={param: value})
         assert r.status_code < 500, f"{param}={value[:20]} -> {r.status_code}"
