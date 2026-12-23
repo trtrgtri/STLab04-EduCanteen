@@ -1,0 +1,16 @@
+﻿mutant,mô tả,REQ dự kiến,bộ test đầy đủ,số test FAIL,REQ phát hiện,chỉ kiểm tra status
+M01,available = stock >= 0 (lỗi cũ quay lại),REQ-03,KILLED,2,REQ-03,SURVIVED
+M02,limit cho phép đến 21,REQ-01,KILLED,1,REQ-01,SURVIVED
+M03,line_total bỏ quên quantity,REQ-08,KILLED,3,REQ-08,SURVIVED
+M04,giá bán sai: unit_price cộng thêm 1.000,REQ-08,KILLED,5,REQ-08,SURVIVED
+M05,đặt đúng bằng tồn kho bị từ chối (> thành >=),REQ-09,KILLED,2,"REQ-08, REQ-09",SURVIVED
+M06,hủy đơn không trả lại kho,REQ-11,KILLED,3,REQ-11,SURVIVED
+M07,khóa tài khoản sau 4 lần thay vì 3,REQ-04,KILLED,1,REQ-04,SURVIVED
+M08,STUDENT sửa được món (PATCH thiếu vai trò),REQ-05,KILLED,1,REQ-05,SURVIVED
+M09,bỏ kiểm tra chủ đơn trong find_order (BOLA),REQ-11,KILLED,1,REQ-11,SURVIVED
+M10,cho nhảy PENDING -> DONE,REQ-12,KILLED,1,REQ-12,SURVIVED
+M11,trùng tên phân biệt hoa thường,REQ-06,KILLED,2,REQ-06,SURVIVED
+M12,giá không cần chia hết cho 1.000,REQ-06,KILLED,1,REQ-06,SURVIVED
+M13,xóa được món đang trong đơn PENDING,REQ-07,KILLED,1,REQ-07,SURVIVED
+M14,DELETE trả 200 + body thay vì 204,REQ-07,KILLED,3,"REQ-05, REQ-07",KILLED
+M15,viết lại điều kiện limit (tương đương),-,SURVIVED,0,—,SURVIVED

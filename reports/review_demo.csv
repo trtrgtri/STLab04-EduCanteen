@@ -1,0 +1,11 @@
+﻿Đoạn,Cách chạy,Kết quả pytest
+A,A_bad chạy 2 lần trên cùng server,1 passed in 0.06s | 1 failed in 0.06s
+A,A_good chạy 2 lần trên cùng server,1 passed in 0.05s | 1 passed in 0.06s
+B,"B_good (fixture, API_BASE, timeout)",1 passed in 0.08s
+C,C_bad: chỉ chạy test_C_bad_cancel_order,1 failed in 0.05s
+C,C_bad: chạy cancel trước create,"1 failed, 1 passed in 0.05s"
+C,C_good chạy riêng,1 passed in 0.09s
+D,D_bad trên v2,1 passed in 0.06s
+D,D_good trên v2,1 passed in 0.08s
+D,D_bad trên mutant M04 (giá sai),1 passed in 0.06s
+D,D_good trên mutant M04 (giá sai),1 failed in 0.06s

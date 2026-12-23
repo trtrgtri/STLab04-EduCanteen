@@ -1,0 +1,79 @@
+﻿REQ,Loại,Request,Expected,Suy ra từ requirement,Assertion,Hàm test
+REQ-01,positive,"GET /dishes (không tham số, không token)","200; id 1–5; page 1, limit 5, total 10, total_pages 2",limit mặc định 5; 10 món gốc -> ⌈10/5⌉ = 2 trang,"status, header, schema DISH_PAGE, giá trị, thời gian",test_positive_default_page_has_5_items
+REQ-01,positive,GET /dishes?page=2&limit=5,200; id 6–10,"Trang 2 nối tiếp trang 1, không trùng",giá trị,test_positive_second_page_continues_first
+REQ-01,edge,?limit=1 / ?limit=20,"200; [1], 10 trang / 10 món, 1 trang",Hai mép hợp lệ của limit 1–20,"status, giá trị",test_edge_page_and_limit_bounds
+REQ-01,edge,?page=4&limit=3 / ?page=3&limit=5,200; [10] / [] (total vẫn 10),Trang cuối còn 1 món; trang vượt quá là mảng rỗng,"status, giá trị",test_edge_page_and_limit_bounds
+REQ-01,negative,?limit=0 / 21 / -1,"422 INVALID_PARAM, field limit",Ngay ngoài hai mép của 1–20,"status, schema ERROR, giá trị",test_negative_invalid_param_returns_422
+REQ-01,negative,?limit=abc / limit= (rỗng) / limit=2.5,"422 INVALID_PARAM, field limit",limit phải là số nguyên,"status, schema ERROR, giá trị",test_negative_invalid_param_returns_422
+REQ-01,negative,?page=0 / -1 / abc,"422 INVALID_PARAM, field page","page ≥ 1, số nguyên","status, schema ERROR, giá trị",test_negative_invalid_param_returns_422
+REQ-02,positive,?category=RICE / NOODLE / DRINK / SNACK & limit=20,"200; [1,2] / [3,4,5] / [6,7,8] / [9,10]; total khớp","4 loại hợp lệ, dữ liệu gốc","status, schema DISH_PAGE, giá trị",test_positive_filter_by_category
+REQ-02,edge,?category=rice / Rice / '  rice  ',"200; [1,2]",Không phân biệt hoa thường; bỏ khoảng trắng hai đầu,"status, giá trị",test_edge_category_ignores_case_and_spaces
+REQ-02,positive,?available=true&limit=20,"200; 9 món, không có id 8, mọi stock > 0",available=true chỉ trả món còn hàng,"status, giá trị",test_positive_available_true_hides_out_of_stock_dish
+REQ-02,edge,?category=drink&available=TRUE,"200; [6,7]",Hai bộ lọc cùng lúc; Nước cam (id 8) hết hàng,"status, giá trị",test_edge_category_and_available_combined
+REQ-02,negative,?category=PIZZA / RICE1 / đồ uống,"422 INVALID_PARAM, field category",category lạ -> 422,"status, schema ERROR, giá trị",test_negative_unknown_category_returns_422
+REQ-03,positive,GET /dishes/1,"200; {id 1, Cơm gà xối mỡ, RICE, 35.000, stock 20, available true}",Dữ liệu gốc; 200 đúng schema,"status, header, schema DISH, giá trị, thời gian",test_positive_detail_matches_schema_and_seed
+REQ-03,edge,"GET /dishes/1, /10, /8 (stock 20, 2, 0)","available true, true, false",available = (stock > 0); mép stock = 0,giá trị,test_edge_available_follows_stock
+REQ-03,edge,STAFF tạo món stock 0 rồi GET /dishes/{id},"200; stock 0, available false",available = (stock > 0),giá trị,test_edge_new_dish_with_zero_stock_is_unavailable
+REQ-03,negative,GET /dishes/999,404 DISH_NOT_FOUND,Không có -> 404,"status, schema ERROR, giá trị",test_negative_unknown_id_returns_404
+REQ-03,negative,"GET /dishes/abc, -1, 1.5, 1e3",422 INVALID_PARAM,id không phải số nguyên dương -> 422,"status, schema ERROR, giá trị",test_negative_id_not_a_number_returns_422
+REQ-03,edge,GET /dishes/0,404 DISH_NOT_FOUND,0 là số nhưng không có món,"status, giá trị",test_edge_id_zero_returns_404
+REQ-04,positive,"POST /auth/login, tài khoản STAFF / SV1 / SV2 (biến môi trường)",200; schema LOGIN; role STAFF / STUDENT / STUDENT,Đúng -> 200 + token,"status, header, schema LOGIN, giá trị, thời gian",test_positive_login_returns_token_and_role
+REQ-04,negative,email SV2 + mật khẩu sai; email không tồn tại,"401 INVALID_CREDENTIALS, không có access_token",Sai -> 401,"status, schema ERROR, giá trị",test_negative_wrong_credentials_returns_401
+REQ-04,negative,thiếu email / thiếu password / email 12345 / password 12345 / email null,"422 VALIDATION_ERROR, field tương ứng",Thiếu hoặc sai kiểu trường -> 422,"status, schema ERROR, giá trị",test_negative_missing_or_wrong_type_returns_422
+REQ-04,edge,SV2 sai 2 lần rồi đúng,"401, 401, rồi 200",Dưới ngưỡng 3 lần thì chưa khóa,"status, schema LOGIN",test_edge_two_wrong_then_correct_still_logs_in
+REQ-04,edge,SV3 sai 3 lần rồi đúng,"401 ×3, lần 4 -> 429 TOO_MANY_ATTEMPTS",Sai 3 lần liên tiếp -> lần 4 đúng vẫn bị chặn,"status, schema ERROR, giá trị",test_edge_fourth_attempt_after_three_wrong_is_blocked
+REQ-05,auth 401,POST / PATCH / DELETE /dishes không token,401 UNAUTHORIZED; GET lại: số món và món đích không đổi,"Thiếu token -> 401, dữ liệu không đổi","status, schema ERROR, giá trị, state",test_negative_auth_no_token_returns_401
+REQ-05,auth 401,POST /dishes với 'Bearer abc123' / 'abc123' / 'Bearer ',401 UNAUTHORIZED; dữ liệu không đổi,Sai token -> 401,"status, giá trị, state",test_negative_auth_bad_token_returns_401
+REQ-05,auth 403,POST / PATCH / DELETE /dishes bằng token SV1,"403 FORBIDDEN; GET lại: món còn, giá không đổi, số món không đổi",STUDENT -> 403 và dữ liệu không đổi,"status, schema ERROR, giá trị, state",test_negative_auth_student_returns_403_and_data_unchanged
+REQ-05,positive,POST / PATCH / DELETE bằng token STAFF,201 / 200 / 204,Chỉ STAFF được ghi,status,test_positive_staff_token_is_accepted
+REQ-06,positive,"POST /dishes (STAFF) {Hủ tiếu Nam Vang, NOODLE, 25.000, 12}",201; Location /dishes/{id}; body đúng; GET Location thấy món,Dữ liệu hợp lệ -> 201 + Location,5 lớp + state,test_positive_create_returns_201_location_and_is_saved
+REQ-06,edge,price 1.000 / 200.000; stock 0 / 500; name 2 / 60 ký tự,201,Hai mép của từng khoảng,"status, giá trị",test_edge_boundary_values_are_accepted
+REQ-06,negative,"price 999 / 201.000 / 1.500 / ""25000"" / 25000.0","422 VALIDATION_ERROR, field price; số món không đổi","Ngoài khoảng, không chia hết 1.000, sai kiểu","status, schema ERROR, giá trị, state",test_negative_invalid_field_returns_422
+REQ-06,negative,stock -1 / 501; name 1 ký tự / 61 ký tự / '   '; category PIZZA,"422 VALIDATION_ERROR, field tương ứng",Ngoài khoảng / category không hợp lệ,"status, schema ERROR, giá trị, state",test_negative_invalid_field_returns_422
+REQ-06,negative,thiếu name / category / price / stock,"422, field là trường thiếu",Trường bắt buộc,"status, giá trị",test_negative_missing_field_returns_422
+REQ-06,negative,name 'cơm gà xối mỡ' / '  PHỞ BÒ  ',"409 DUPLICATE_NAME, field name","Trùng tên, không phân biệt hoa thường","status, schema ERROR, giá trị",test_negative_duplicate_name_ignores_case_returns_409
+REQ-06,negative,"body '{""name"": ""Chè đậu"", ' (JSON hỏng)",400 INVALID_JSON,JSON hỏng -> 400,"status, giá trị",test_negative_broken_json_returns_400
+REQ-06,negative,Content-Type: text/plain,415 UNSUPPORTED_MEDIA_TYPE,Bảng endpoint: 415,"status, giá trị",test_negative_not_json_returns_415
+REQ-07,positive,PATCH /dishes/{id} {price: 25000},200; chỉ price đổi; GET lại khớp,PATCH sửa một phần,"status, schema DISH, giá trị, state",test_positive_patch_changes_only_given_field
+REQ-07,positive,PATCH name / category / stock / name + stock,"200; trường gửi lên đổi, trường khác giữ nguyên (GET lại)",PATCH sửa một phần,"status, giá trị, state",test_positive_patch_partial_fields
+REQ-07,negative,PATCH {price: 999},422 field price; GET lại không đổi,Dữ liệu sai không được lưu,"status, giá trị, state",test_negative_patch_invalid_value_returns_422_and_keeps_data
+REQ-07,negative,PATCH /dishes/99999,404 DISH_NOT_FOUND,Không có món,"status, giá trị",test_negative_patch_unknown_dish_returns_404
+REQ-07,positive,DELETE /dishes/{id} (STAFF),"204, body rỗng; GET -> 404 DISH_NOT_FOUND",DELETE -> 204 rồi GET -> 404,"status, giá trị, state",test_positive_delete_returns_204_then_get_404
+REQ-07,negative,DELETE /dishes/99999,404 DISH_NOT_FOUND,Không có món,"status, giá trị",test_negative_delete_unknown_dish_returns_404
+REQ-07,negative,Món nằm trong đơn PENDING -> DELETE,409 DISH_IN_USE; GET -> 200 (món còn),Món trong đơn PENDING -> 409,"status, schema ERROR, giá trị, state",test_negative_delete_dish_in_pending_order_returns_409
+REQ-07,edge,Hủy đơn rồi DELETE món,204; GET -> 404,Đơn CANCELLED không còn giữ món,"status, state",test_edge_delete_allowed_after_order_cancelled
+REQ-08,positive,"POST /orders (SV1): A 25.000 ×2, B 12.000 ×1",201; Location /orders/{id}; PENDING; student_id 1; line_total 50.000 / 12.000; total 62.000,line_total = quantity × unit_price; total = Σ line_total,5 lớp,test_positive_order_returns_201_pending_with_totals
+REQ-08,positive,"Món 1 ×2, món 6 ×1 (dữ liệu gốc)",201; unit_price 35.000 / 15.000; total 85.000,Giá gốc trong mã nguồn,"status, giá trị",test_positive_total_uses_seed_prices
+REQ-08,edge,"quantity 1 / 10 (món 20.000, kho 10)",201; line_total = total = q × 20.000,Hai mép quantity 1–10,"status, giá trị",test_edge_quantity_bounds_are_accepted
+REQ-08,edge,5 dòng (giá 1.000 -> 5.000),201; 5 items; total 15.000,Mép trên: 5 dòng,"status, giá trị",test_edge_five_lines_is_accepted
+REQ-08,negative,"0 / 6 dòng; quantity 0, 11, ""2"", 1.5; dish_id ""1"", 0; lặp món; items không phải list; thiếu items","422 VALIDATION_ERROR, field items","1–5 dòng, quantity 1–10, không lặp món","status, schema ERROR, giá trị",test_negative_invalid_items_returns_422 / test_negative_missing_items_returns_422
+REQ-08,auth 401/403,Đặt món không token / bằng token STAFF,401 UNAUTHORIZED / 403 FORBIDDEN; kho không đổi,Chỉ STUDENT đặt món,"status, giá trị, state",test_negative_auth_only_student_can_order
+REQ-08,negative,text/plain; JSON hỏng; JSON là mảng; quantity 0 + món 99999; món 99999,415 / 400 / 400 / 422 / 404 DISH_NOT_FOUND,"Thứ tự kiểm tra: 415, 400 -> 422 -> 404","status, giá trị",test_negative_body_checked_in_documented_order
+REQ-09,positive,Đặt 3 suất món kho 10,201; GET lại stock 7,Trừ đúng tồn kho,"status, state",test_positive_order_deducts_exact_quantity
+REQ-09,positive,A ×2 (kho 10) + B ×5 (kho 6),201; GET lại 8 và 1,Trừ từng món trong đơn,"status, state",test_positive_multi_line_order_deducts_each_dish
+REQ-09,edge,Đặt 4 suất món kho 4,201; stock 0,quantity = stock vẫn hợp lệ,"status, state",test_edge_order_all_remaining_stock
+REQ-09,negative,Đặt 3 suất món kho 2,"409 OUT_OF_STOCK, dish_id của món; stock vẫn 2",Vượt tồn kho -> 409,"status, schema ERROR, giá trị, state",test_negative_quantity_over_stock_returns_409_and_keeps_stock
+REQ-09,negative,A ×2 (kho 5) + B ×3 (kho 1),"409 OUT_OF_STOCK, dish_id = B; GET lại A = 5, B = 1",KHÔNG trừ kho món nào trong đơn,"status, giá trị, state",test_negative_one_line_out_of_stock_keeps_stock_of_all_dishes
+REQ-09,negative,A ×2 + món 99999,"404 DISH_NOT_FOUND, dish_id 99999; kho A vẫn 10",Đơn bị từ chối thì kho giữ nguyên,"status, giá trị, state",test_negative_unknown_dish_in_order_keeps_stock
+REQ-09,edge,"Món 8 (Nước cam, kho 0) ×1","409 OUT_OF_STOCK, dish_id 8; kho vẫn 0",Mép tồn kho = 0,"status, giá trị, state",test_edge_seed_dish_with_zero_stock_returns_409
+REQ-10,positive,SV1 GET /orders/{id đơn của SV1},200; schema ORDER; body = đơn vừa tạo,Chủ đơn xem được,"status, schema ORDER, giá trị",test_positive_owner_can_view_order
+REQ-10,positive,STAFF GET /orders/{id},200; student_id 1,STAFF xem được,"status, giá trị",test_positive_staff_can_view_any_order
+REQ-10,auth 403,SV2 GET /orders/{id đơn của SV1},"403 FORBIDDEN; body không có items, total",Sinh viên khác -> 403,"status, schema ERROR, giá trị",test_negative_auth_other_student_gets_403
+REQ-10,auth 401,Không token / token sai,401 UNAUTHORIZED,Không token -> 401,"status, giá trị",test_negative_auth_without_valid_token_returns_401
+REQ-10,negative,GET /orders/99999,404 ORDER_NOT_FOUND,Không có -> 404,"status, giá trị",test_negative_unknown_order_returns_404
+REQ-11,positive,SV1 hủy đơn PENDING 3 suất,200 CANCELLED; GET lại CANCELLED; kho 7 -> 10,"Chủ đơn hủy khi PENDING, trả lại kho","status, schema ORDER, giá trị, state",test_positive_owner_cancel_returns_stock
+REQ-11,positive,STAFF hủy đơn của SV1,200 CANCELLED; kho trả về 10,Bảng endpoint: chủ đơn hoặc STAFF,"status, giá trị, state",test_positive_staff_can_cancel_pending_order
+REQ-11,negative,Hủy cùng đơn lần 2,409 INVALID_STATUS; kho vẫn 10 (không cộng hai lần),Không còn PENDING -> 409,"status, giá trị, state",test_negative_cancel_twice_returns_409_and_stock_not_doubled
+REQ-11,negative,Hủy đơn PREPARING,409 INVALID_STATUS; đơn vẫn PREPARING; kho vẫn 8,Không còn PENDING -> 409,"status, giá trị, state",test_negative_cancel_preparing_order_returns_409
+REQ-11,auth 403,SV2 hủy đơn của SV1,403 FORBIDDEN; đơn vẫn PENDING; kho vẫn 8,Sinh viên khác -> 403,"status, schema ERROR, giá trị, state",test_negative_auth_other_student_cannot_cancel
+REQ-11,auth 401,Hủy không token,401 UNAUTHORIZED; đơn vẫn PENDING,Thiếu token -> 401,"status, giá trị, state",test_negative_auth_cancel_without_token_returns_401
+REQ-11,negative,POST /orders/99999/cancel,404 ORDER_NOT_FOUND,Không có đơn,"status, giá trị",test_negative_cancel_unknown_order_returns_404
+REQ-12,positive,STAFF PATCH status PREPARING rồi DONE,"200, 200; GET lại DONE",PENDING -> PREPARING -> DONE,"status, schema ORDER, giá trị, state",test_positive_staff_moves_pending_preparing_done
+REQ-12,negative,PENDING->DONE; PENDING->PENDING; PREPARING->PENDING; DONE->PREPARING; CANCELLED->PREPARING,409 INVALID_TRANSITION; trạng thái không đổi,Sai bước -> 409,"status, giá trị, state",test_negative_wrong_step_returns_409
+REQ-12,edge,Đơn DONE + {} / {status: null},409; body đúng schema ERROR; đơn vẫn DONE,Trạng thái cuối; sai bước -> 409; không bao giờ 5xx,"status, schema ERROR, state",test_edge_done_order_rejects_empty_status
+REQ-12,auth 401/403,PATCH status không token / bằng token SV1,401 / 403; đơn vẫn PENDING,Chỉ STAFF đổi trạng thái,"status, schema ERROR, state",test_negative_auth_only_staff_changes_status
+REQ-12,negative,PATCH /orders/99999/status,404 ORDER_NOT_FOUND,Không có đơn,"status, giá trị",test_negative_status_of_unknown_order_returns_404
+REQ-12,positive,"GET /dishes, /dishes/1, /dishes/999, ?page=0; POST /auth/login {}","Content-Type application/json, body là object",Mọi response là JSON,"header, giá trị",test_positive_responses_are_json
+REQ-12,edge,4 request GET danh sách / chi tiết / lọc,200 và < 500 ms,Ngưỡng thời gian 500 ms,"status, thời gian",test_edge_response_time_under_500ms
+REQ-12,negative,"GET /dishes/999, /dishes/abc, ?page=0, ?limit=abc","body đúng schema ERROR; không có 'Traceback', 'File ""', '.py'",Lỗi không lộ traceback,"schema ERROR, giá trị",test_negative_error_body_does_not_leak_traceback
+REQ-12,negative,"9 request sai: limit=abc, limit=, limit=1.5, page=-1&limit=x, id 20 chữ số, login [], login null, email 10.000 ký tự, đặt món không token","4xx, không bao giờ 5xx",Client gửi sai không bao giờ nhận 5xx,status,test_negative_bad_request_never_returns_5xx

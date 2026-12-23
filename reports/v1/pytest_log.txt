@@ -1,0 +1,76 @@
+.........FFF..................FF..........................F............. [ 41%]
+......................................................FF...........F.... [ 82%]
+....FF................FFFF.....                                          [100%]
+=================================== FAILURES ===================================
+E   assert 500 == 422
+     +  where 500 = <Response [500]>.status_code
+[1m[31m/home/claude/lab4/exec/stlab04_assignment/test_dishes.py[0m:55: assert 500 == 422
+E   assert 500 == 422
+     +  where 500 = <Response [500]>.status_code
+[1m[31m/home/claude/lab4/exec/stlab04_assignment/test_dishes.py[0m:55: assert 500 == 422
+E   assert 500 == 422
+     +  where 500 = <Response [500]>.status_code
+[1m[31m/home/claude/lab4/exec/stlab04_assignment/test_dishes.py[0m:55: assert 500 == 422
+E   assert True is False
+[1m[31m/home/claude/lab4/exec/stlab04_assignment/test_dishes.py[0m:110: assert True is False
+E   assert (0, True) == (0, False)
+      
+      At index 1 diff: True != False
+      Use -v to get more diff
+[1m[31m/home/claude/lab4/exec/stlab04_assignment/test_dishes.py[0m:116: assert (0, True) == (0, False)
+E   assert 204 == 403
+     +  where 204 = <Response [204]>.status_code
+[1m[31m/home/claude/lab4/exec/stlab04_assignment/test_staff.py[0m:109: assert 204 == 403
+E   assert (3, 1) == (5, 1)
+      
+      At index 0 diff: 3 != 5
+      Use -v to get more diff
+[1m[31m/home/claude/lab4/exec/stlab04_assignment/test_orders.py[0m:121: assert (3, 1) == (5, 1)
+E   assert 8 == 10
+     +  where 8 = stock(<conftest.ApiClient object at 0x7f1708c8c830>, 77)
+[1m[31m/home/claude/lab4/exec/stlab04_assignment/test_orders.py[0m:126: assert 8 == 10
+E   assert 200 == 403
+     +  where 200 = <Response [200]>.status_code
+[1m[31m/home/claude/lab4/exec/stlab04_assignment/test_orders.py[0m:201: assert 200 == 403
+E   AssertionError: DONE + {} -> 500
+    assert 500 == 409
+     +  where 500 = <Response [500]>.status_code
+[1m[31m/home/claude/lab4/exec/stlab04_assignment/test_orders.py[0m:264: AssertionError: DONE + {} -> 500
+E   AssertionError: DONE + {'status': None} -> 200
+    assert 200 == 409
+     +  where 200 = <Response [200]>.status_code
+[1m[31m/home/claude/lab4/exec/stlab04_assignment/test_orders.py[0m:264: AssertionError: DONE + {'status': None} -> 200
+E   AssertionError: GET /dishes?limit=abc -> 500
+    assert 500 < 500
+     +  where 500 = <Response [500]>.status_code
+[1m[31m/home/claude/lab4/exec/stlab04_assignment/test_orders.py[0m:306: AssertionError: GET /dishes?limit=abc -> 500
+E   AssertionError: GET /dishes?limit= -> 500
+    assert 500 < 500
+     +  where 500 = <Response [500]>.status_code
+[1m[31m/home/claude/lab4/exec/stlab04_assignment/test_orders.py[0m:306: AssertionError: GET /dishes?limit= -> 500
+E   AssertionError: GET /dishes?limit=1.5 -> 500
+    assert 500 < 500
+     +  where 500 = <Response [500]>.status_code
+[1m[31m/home/claude/lab4/exec/stlab04_assignment/test_orders.py[0m:306: AssertionError: GET /dishes?limit=1.5 -> 500
+E   AssertionError: GET /dishes?page=-1&limit=x -> 500
+    assert 500 < 500
+     +  where 500 = <Response [500]>.status_code
+[1m[31m/home/claude/lab4/exec/stlab04_assignment/test_orders.py[0m:306: AssertionError: GET /dishes?page=-1&limit=x -> 500
+- Generated html report: file:///home/claude/lab4/exec/stlab04_assignment/reports/v1/pytest_report.html -
+=========================== short test summary info ============================
+FAILED test_dishes.py::TestReq01Pagination::test_negative_invalid_param_returns_422[limit_abc]
+FAILED test_dishes.py::TestReq01Pagination::test_negative_invalid_param_returns_422[limit_empty]
+FAILED test_dishes.py::TestReq01Pagination::test_negative_invalid_param_returns_422[limit_2.5]
+FAILED test_dishes.py::TestReq03DishDetail::test_edge_available_follows_stock[stock_0]
+FAILED test_dishes.py::TestReq03DishDetail::test_edge_new_dish_with_zero_stock_is_unavailable
+FAILED test_staff.py::TestReq05StaffOnly::test_negative_auth_student_returns_403_and_data_unchanged[DELETE]
+FAILED test_orders.py::TestReq09Stock::test_negative_one_line_out_of_stock_keeps_stock_of_all_dishes
+FAILED test_orders.py::TestReq09Stock::test_negative_unknown_dish_in_order_keeps_stock
+FAILED test_orders.py::TestReq11Cancel::test_negative_auth_other_student_cannot_cancel
+FAILED test_orders.py::TestReq12StatusAndContract::test_edge_done_order_rejects_empty_status[missing_status]
+FAILED test_orders.py::TestReq12StatusAndContract::test_edge_done_order_rejects_empty_status[null_status]
+FAILED test_orders.py::TestReq12StatusAndContract::test_negative_bad_request_never_returns_5xx[GET-/dishes?limit=abc-None]
+FAILED test_orders.py::TestReq12StatusAndContract::test_negative_bad_request_never_returns_5xx[GET-/dishes?limit=-None]
+FAILED test_orders.py::TestReq12StatusAndContract::test_negative_bad_request_never_returns_5xx[GET-/dishes?limit=1.5-None]
+FAILED test_orders.py::TestReq12StatusAndContract::test_negative_bad_request_never_returns_5xx[GET-/dishes?page=-1&limit=x-None]
+15 failed, 160 passed in 1.49s
