@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+requests
+jsonschema
+pytest
+pytest-html
+openpyxl
+matplotlib
+pandas
