@@ -47,12 +47,13 @@
 3.4,test_any_query_param_never_returns_5xx[superscript_2-available],PASS,PASS,PASS
 3.5,test_total_is_sum_of_quantity_times_current_price,PASS,PASS,PASS
 3.5,test_each_line_total_uses_quantity,PASS,PASS,PASS
-3.6,test_scanner_catches_the_bad_example,PASS,PASS,PASS
+3.6,test_scanner_catches_hardcoded_url_and_token,PASS,PASS,PASS
 3.6,test_test_files_have_no_secret[conftest.py],PASS,PASS,PASS
 3.6,test_test_files_have_no_secret[schemas.py],PASS,PASS,PASS
 3.6,test_test_files_have_no_secret[test_dishes.py],PASS,PASS,PASS
 3.6,test_test_files_have_no_secret[test_staff.py],PASS,PASS,PASS
 3.6,test_test_files_have_no_secret[test_orders.py],PASS,PASS,PASS
+3.6,test_test_files_have_no_secret[test_part3.py],PASS,PASS,PASS
 3.6,test_suite_refuses_to_run_without_api_base,PASS,PASS,PASS
 3.7,test_delete_own_dish_keeps_seed_intact,PASS,PASS,PASS
 3.7,test_failed_logins_are_reset_so_shared_account_is_not_locked,PASS,PASS,PASS
