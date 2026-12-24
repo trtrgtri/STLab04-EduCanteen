@@ -2,17 +2,17 @@
 
 **Sinh viên:** Trần Trọng Trí – 23110216 – 23TTH · Môn Kiểm thử phần mềm (MTH10332), GV TS. Trần Anh Tuấn
 
-Bộ API test tự động (requests + pytest + jsonschema) cho EduCanteen API: 12 requirement, Test Report v1/v2, 8 defect, regression và mutant.
+Bộ API test tự động (requests + pytest + jsonschema) cho EduCanteen API: 12 requirement, Test Report v1/v2, 10 defect, regression và mutant.
 
 ## Kết quả
 
 | | Executed | PASS | FAIL | BLOCKED | Pass rate | REQ covered |
 |---|---|---|---|---|---|---|
-| v1 (API gốc) | 186 | 160 | 26 | 0 | 86.0% | 12/12 |
-| v2 (đã sửa) | 186 | 186 | 0 | 0 | 100.0% | 12/12 |
+| v1 (API gốc) | 201 | 172 | 29 | 0 | 85.6% | 12/12 |
+| v2 (đã sửa) | 201 | 201 | 0 | 0 | 100.0% | 12/12 |
 
-- Loại test: 35 positive, 118 negative, 33 edge; 18 auth test (401, 403, đơn của sinh viên khác).
-- Defect: DEF-01 limit sai kiểu → 500 · DEF-02 available sai khi hết hàng · DEF-03 STUDENT xóa được món · DEF-04 trừ kho khi đơn bị từ chối · DEF-05 hủy được đơn của người khác (BOLA) · DEF-06 đổi trạng thái đơn DONE → 500 / status null · DEF-07 id, page dạng `²` hoặc quá dài → 500 · DEF-08 body có ký tự Unicode hỏng hoặc lồng quá sâu → 500, hỏng cả thực đơn.
+- Loại test: 31 positive, 131 negative, 39 edge; 21 auth test (401, 403, đơn của sinh viên khác).
+- Defect: DEF-01 limit sai kiểu → 500 · DEF-02 available sai khi hết hàng · DEF-03 STUDENT xóa được món · DEF-04 trừ kho khi đơn bị từ chối · DEF-05 hủy được đơn của người khác (BOLA) · DEF-06 đổi trạng thái đơn DONE → 500 / status null · DEF-07 id, page dạng `²` hoặc quá dài → 500 · DEF-08 body có ký tự Unicode hỏng hoặc lồng quá sâu → 500, hỏng cả thực đơn · DEF-09 PATCH lưu tên món còn khoảng trắng, dài quá 60 ký tự · DEF-10 body có `NaN` (JSON hỏng) vẫn được nhận.
 - Mutant trên v2: bộ test đầy đủ KILLED 14/14, bộ chỉ kiểm tra status KILLED 1/14 (M15 là mutant tương đương).
 
 ## Cấu trúc

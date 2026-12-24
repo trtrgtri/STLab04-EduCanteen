@@ -1,4 +1,4 @@
-"""EduCanteen API v2 (đã sửa DEF-01 → DEF-08): REST API đặt món căng tin, dữ liệu trong bộ nhớ, dùng cho bài tập STLab04."""
+"""EduCanteen API v2: REST API đặt món căng tin, dữ liệu trong bộ nhớ, dùng cho bài tập STLab04."""
 import json
 import math
 import secrets
@@ -63,12 +63,16 @@ def require(request, role=None):
     return user, None
 
 
+def reject_constant(name):
+    raise ValueError(name)
+
+
 async def read_json(request):
     if "application/json" not in request.headers.get("Content-Type", ""):
         return None, error(415, "UNSUPPORTED_MEDIA_TYPE", "Body phải là JSON")
     try:
-        body = json.loads(await request.body())
-        json.dumps(body, ensure_ascii=False).encode("utf-8")             # DEF-08: chuỗi phải ghi ra UTF-8 được
+        body = json.loads(await request.body(), parse_constant=reject_constant)
+        json.dumps(body, ensure_ascii=False).encode("utf-8")
     except (ValueError, RecursionError):
         return None, error(400, "INVALID_JSON", "JSON sai cú pháp")
     if not isinstance(body, dict):
@@ -99,12 +103,12 @@ def validate_dish(body, partial=False):
 
 
 def public(dish):
-    return {**dish, "available": dish["stock"] > 0}       # DEF-02
+    return {**dish, "available": dish["stock"] > 0}
 
 
 def parse_id(raw):
     try:
-        return int(raw) if raw.isascii() and raw.isdigit() else None    # DEF-07
+        return int(raw) if raw.isdigit() else None
     except ValueError:
         return None
 
@@ -147,7 +151,7 @@ async def login(request: Request):
 # ---------- món ăn ----------
 @app.get("/dishes")
 def list_dishes(category: str = "", available: str = "", page: str = "1", limit: str = "5"):
-    page_no, size = parse_id(page), parse_id(limit)       # DEF-01: không ép kiểu int() thô
+    page_no, size = parse_id(page), parse_id(limit)
     if page_no is None or page_no < 1:
         return error(422, "INVALID_PARAM", "page phải là số nguyên ≥ 1", "page")
     if size is None or not 1 <= size <= 20:
@@ -207,13 +211,15 @@ async def patch_dish(dish_id: str, request: Request):
     bad = validate_dish(body, partial=True)
     if bad:
         return error(422, "VALIDATION_ERROR", bad[1], bad[0])
+    if "name" in body:
+        body["name"] = body["name"].strip()
     DISHES[did].update({k: body[k] for k in ("name", "category", "price", "stock") if k in body})
     return public(DISHES[did])
 
 
 @app.delete("/dishes/{dish_id}")
 def delete_dish(dish_id: str, request: Request):
-    user, err = require(request, "STAFF")          # DEF-03
+    user, err = require(request, "STAFF")
     if err:
         return err
     did = parse_id(dish_id)
@@ -263,7 +269,7 @@ async def create_order(request: Request):
             return error(409, "OUT_OF_STOCK", "Món không đủ số lượng", dish_id=dish["id"])
         lines.append({"dish_id": dish["id"], "quantity": line["quantity"], "unit_price": dish["price"],
                       "line_total": line["quantity"] * dish["price"]})
-    for line in lines:                                    # DEF-04: chỉ trừ kho khi MỌI dòng hợp lệ
+    for line in lines:
         DISHES[line["dish_id"]]["stock"] -= line["quantity"]
     oid = NEXT_ID["order"]
     NEXT_ID["order"] += 1
@@ -281,7 +287,7 @@ def find_order(request, order_id):
     oid = parse_id(order_id)
     if oid not in ORDERS:
         return None, None, error(404, "ORDER_NOT_FOUND", "Không tìm thấy đơn")
-    if user["role"] != "STAFF" and ORDERS[oid]["student_id"] != user["id"]:   # DEF-05
+    if user["role"] != "STAFF" and ORDERS[oid]["student_id"] != user["id"]:
         return None, None, error(403, "FORBIDDEN", "Không phải đơn của bạn")
     return user, ORDERS[oid], None
 
@@ -291,8 +297,6 @@ def get_order(order_id: str, request: Request):
     user, order, err = find_order(request, order_id)
     if err:
         return err
-    if user["role"] != "STAFF" and order["student_id"] != user["id"]:
-        return error(403, "FORBIDDEN", "Không phải đơn của bạn")
     return order
 
 
@@ -322,7 +326,7 @@ async def change_status(order_id: str, request: Request):
     if err:
         return err
     order = ORDERS[oid]
-    if order["status"] not in NEXT_STATUS or body.get("status") != NEXT_STATUS[order["status"]]:   # DEF-06
+    if order["status"] not in NEXT_STATUS or body.get("status") != NEXT_STATUS[order["status"]]:
         return error(409, "INVALID_TRANSITION", f"Không chuyển được từ {order['status']}", "status")
     order["status"] = body["status"]
     return order

@@ -1,6 +1,3 @@
-"""Bộ test 'chỉ kiểm tra mã trạng thái': chạy nhanh, nhìn xanh, nhưng bỏ sót lỗi (dùng cho bảng mutant, bài 3.5)."""
-
-
 class TestStatusOnly:
     def test_list(self, api):
         assert api.get("/dishes").status_code == 200

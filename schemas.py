@@ -1,4 +1,3 @@
-"""JSON Schema của EduCanteen API (lớp assertion thứ 4: đủ trường, đúng kiểu, đúng giới hạn)."""
 CATEGORIES = ["RICE", "NOODLE", "DRINK", "SNACK"]
 STATUSES = ["PENDING", "PREPARING", "DONE", "CANCELLED"]
 
@@ -57,7 +56,7 @@ ORDER = {
         "status": {"enum": STATUSES},
         "items": {"type": "array", "minItems": 1, "maxItems": 5, "items": ORDER_LINE},
         "total": {"type": "integer", "minimum": 1000},
-        "created_at": {"type": "string", "pattern": "(Z|[+-][0-9]{2}:[0-9]{2})$"},  # có múi giờ
+        "created_at": {"type": "string", "pattern": "(Z|[+-][0-9]{2}:[0-9]{2})$"},
     },
 }
 
